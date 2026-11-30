@@ -1,45 +1,41 @@
 # Kustomize Delivery Stack
 
-> A practical example of managing Kubernetes configuration across development, staging, and production with Kustomize.
+Manage one sample web API across development, staging, and production with reusable Kubernetes manifests and Kustomize overlays.
 
-This repository demonstrates a simple, repeatable way to deploy the same sample web API to multiple environments. Shared Kubernetes resources live in one base; small overlays customize each environment without copying the entire manifest set.
+## Purpose
 
-## Why this project?
+This portfolio project demonstrates how to keep shared Kubernetes configuration in one base and express environment-specific differences as small overlays. It uses plain YAML and native Kustomize features, so every rendered resource can be inspected before deployment.
 
-Kubernetes applications often need different settings in development, staging, and production. Maintaining separate copies of every manifest makes changes harder to review and easier to drift. Kustomize lets us keep the common configuration together and express environment-specific differences as overlays.
+## Environments
 
-This project is designed to make that pattern easy to understand, build, and discuss in an interview.
+| Environment | Replicas | Intent |
+| --- | ---: | --- |
+| Development | 1 | Fast feedback and lightweight resource requests |
+| Staging | 2 | Production-like deployment for validation |
+| Production | 3 | Higher availability and stricter resource settings |
 
-## What it demonstrates
-
-- A reusable Kustomize base for common Kubernetes resources
-- Development, staging, and production overlays
-- Environment-specific replicas, image tags, configuration, and resource settings
-- Kubernetes Deployments, Services, and ConfigMaps
-- Build-time validation of every overlay
+Each environment sets its own namespace, app image tag, replica count, and resource values. The example image is `nginx` so the manifests are self-contained; replace it with an application image when extending the project.
 
 ## Repository layout
 
 ```text
-.
-├── base/                 # Shared application resources
-├── overlays/
-│   ├── dev/              # Development customizations
-│   ├── staging/          # Staging customizations
-│   └── prod/             # Production customizations
-└── .github/workflows/    # Automated manifest validation
+kustomize-delivery-stack/
+├── base/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── kustomization.yaml
+└── overlays/
+    ├── dev/
+    ├── staging/
+    └── prod/
 ```
-
-> The repository layout will fill in as the project is built.
 
 ## Prerequisites
 
-- `kubectl` with Kustomize support (`kubectl kustomize`)
+- `kubectl` with Kustomize support, or standalone `kustomize`
 - A Kubernetes cluster only if you want to apply the rendered manifests
 
-## Build the manifests
-
-Render an overlay locally to inspect the final Kubernetes resources:
+## Render manifests
 
 ```sh
 kubectl kustomize overlays/dev
@@ -47,20 +43,31 @@ kubectl kustomize overlays/staging
 kubectl kustomize overlays/prod
 ```
 
-Apply an environment to your current Kubernetes context when ready:
+## Deploy
+
+Check your active Kubernetes context before applying an overlay:
 
 ```sh
+kubectl config current-context
 kubectl apply -k overlays/dev
 ```
 
-Change `dev` to `staging` or `prod` to target another overlay. Always check your current Kubernetes context before applying manifests.
+Replace `dev` with `staging` or `prod` to deploy another environment. To remove the resources, use the matching overlay with `kubectl delete -k overlays/dev`.
 
-## Design approach
+## Kustomize concepts shown
 
-The base contains resources shared by all environments. Each overlay refers to that base and changes only the values that need to differ. This keeps common configuration consistent while making environment-specific choices visible in code review.
+- **Base:** shared Deployment and Service resources
+- **Overlay:** a layer that references the base and applies environment-specific settings
+- **Patch:** adjusts replica count and container resource requests/limits
+- **Image transformer:** sets the image tag per environment
+- **Namespace transformer:** assigns resources to the environment namespace
 
-The project uses native Kustomize features and plain YAML, so rendered output can be inspected with `kubectl kustomize` before anything is applied to a cluster.
+## Planned improvements
 
-## Project status
+- Add automated manifest validation in GitHub Actions
+- Replace the sample NGINX container with a small API and health checks
+- Add security context and probes, then document the tradeoffs
 
-This repository is being built as a learning and portfolio project. The initial goal is a small, understandable deployment example with validation in continuous integration. It is not intended to be a production-ready application platform.
+## License
+
+MIT License. See [LICENSE](LICENSE).

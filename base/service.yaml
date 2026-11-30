@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: delivery-api
+  labels:
+    app.kubernetes.io/name: delivery-api
+    app.kubernetes.io/part-of: kustomize-delivery-stack
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: delivery-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
