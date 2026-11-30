@@ -64,7 +64,3 @@ The project uses native Kustomize features and plain YAML, so rendered output ca
 ## Project status
 
 This repository is being built as a learning and portfolio project. The initial goal is a small, understandable deployment example with validation in continuous integration. It is not intended to be a production-ready application platform.
-
-## License
-
-License to be selected before the repository is published.
